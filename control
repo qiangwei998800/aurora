@@ -1,0 +1,10 @@
+Package: com.yg.aurora
+Name: Aurora 极光
+Version: 2.0.0
+Architecture: iphoneos-arm64
+Maintainer: YG
+Section: Tweaks
+Depends: mobilesubstrate, firmware (>= 14.0)
+Description: 运行时功能包（dylib 版）
+ 判定放行、状态不动、本地造数。
+ 编译后产生 .dylib，可随 IPA 注入或随本 deb 安装。
