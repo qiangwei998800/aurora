@@ -1,0 +1,32 @@
+name: linux-build
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make git curl xz-utils unzip
+      - name: theos
+        run: |
+          export THEOS=$HOME/theos
+          git clone --recursive https://github.com/theos/theos.git $THEOS
+          mkdir -p $THEOS/toolchain/linux
+          curl -sL https://github.com/theos/toolchain/releases/latest/download/linux-ios-toolchain.tar.xz -o /tmp/tc.tar.xz
+          tar -xf /tmp/tc.tar.xz -C $THEOS/toolchain/linux
+          curl -sL https://github.com/theos/sdks/archive/master.zip -o /tmp/sdks.zip
+          unzip -q /tmp/sdks.zip -d $HOME
+          mv $HOME/sdks-master $THEOS/sdks
+      - name: build
+        run: |
+          export THEOS=$HOME/theos
+          export PATH=$THEOS/bin:$PATH
+          make package FINALPACKAGE=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aurora
+          path: packages/*.deb
